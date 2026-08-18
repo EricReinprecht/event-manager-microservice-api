@@ -56,7 +56,7 @@ type Config struct {
 func Load() *Config {
 
 	godotenv.Load(".env")
-	godotenv.Overload(".env.local")
+	godotenv.Overload(".env.dev")
 
 	return &Config{
 
