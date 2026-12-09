@@ -56,7 +56,9 @@ type Config struct {
 func Load() *Config {
 
 	godotenv.Load(".env")
-	godotenv.Overload(".env.dev")
+	if IsDevelopment(os.Getenv("APP_ENV")) {
+		godotenv.Load(".env.dev")
+	}
 
 	return &Config{
 
@@ -67,7 +69,7 @@ func Load() *Config {
 
 		Env: getEnv(
 			"APP_ENV",
-			"development",
+			"production",
 		),
 
 		FrontendURL: getEnv(
@@ -214,6 +216,10 @@ func Load() *Config {
 			30*time.Minute,
 		),
 	}
+}
+
+func IsDevelopment(env string) bool {
+	return env == "development" || env == "dev"
 }
 
 func getEnv(key string, fallback string) string {

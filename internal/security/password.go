@@ -3,6 +3,7 @@ package security
 import (
 	"crypto/sha1"
 	"encoding/hex"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -14,7 +15,15 @@ import (
 )
 
 type PasswordValidator struct {
-	client *http.Client
+	client      *http.Client
+	development bool
+}
+
+// Development relaxes strength rules, while still requiring a usable password.
+func NewPasswordValidatorForEnvironment(env string) *PasswordValidator {
+	p := NewPasswordValidator()
+	p.development = env == "development" || env == "dev"
+	return p
 }
 
 func NewPasswordValidator() *PasswordValidator {
@@ -31,6 +40,15 @@ func (p *PasswordValidator) Validate(
 	username string,
 	email string,
 ) error {
+	if p.development {
+		if password == "" {
+			return errors.New("password is required")
+		}
+		if len(password) > 72 {
+			return errors.New("password cannot exceed bcrypt's 72 byte limit")
+		}
+		return nil
+	}
 
 	var validationErrors []string
 

@@ -47,7 +47,7 @@ func NewClients(
 	)
 
 	passwordValidator :=
-		security.NewPasswordValidator()
+		security.NewPasswordValidatorForEnvironment(cfg.Env)
 
 	paypalClient :=
 		paypal.NewClient(
